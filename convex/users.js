@@ -46,7 +46,7 @@ export const store = mutation({
       tokenIdentifier: identity.tokenIdentifier,
       name: identity.name ?? "Anonymous",
       imageUrl: identity.pictureUrl,
-      hasCompletedOnboarding: false,
+      hasCompletedOnboarding: true,
       createdAt: Date.now(),
       updatedAt: Date.now(),
     });
@@ -69,30 +69,28 @@ export const getCurrentUser = query({
       )
       .unique();
 
-    if (!user) {
-      throw new Error("User not found");
-    }
-
     return user;
   },
 });
 
-// Complete onboarding (attendee preferences)
+// Complete onboarding (location only)
 export const completeOnboarding = mutation({
   args: {
     location: v.object({
       city: v.string(),
-      state: v.optional(v.string()), // Added state field
+      state: v.optional(v.string()),
       country: v.string(),
     }),
-    interests: v.array(v.string()), // Min 3 categories
   },
   handler: async (ctx, args) => {
     const user = await ctx.runQuery(internal.users.getCurrentUser);
+    
+    if (!user) {
+      throw new Error("User not authenticated. Please log in first.");
+    }
 
     await ctx.db.patch(user._id, {
       location: args.location,
-      interests: args.interests,
       hasCompletedOnboarding: true,
       updatedAt: Date.now(),
     });
