@@ -47,7 +47,6 @@ export const store = mutation({
       name: identity.name ?? "Anonymous",
       imageUrl: identity.pictureUrl,
       hasCompletedOnboarding: false,
-      freeEventsCreated: 0,
       createdAt: Date.now(),
       updatedAt: Date.now(),
     });
